@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Bybit — Welcome</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+  <script src="db.js"></script>
+</head>
+<body>
+  <div id="main-screen">
+    <div class="logo">BYBIT</div>
+    <div class="welcome-label">Welcome back</div>
+    <div class="welcome-name"><span id="user-name">...</span></div>
+    <div class="welcome-sub">to your Bybit account</div>
+    <div class="divider"></div>
+    <div class="buttons-grid">
+      <button class="btn btn-balance"  onclick="location.href='password.html'">Balance</button>
+      <button class="btn btn-transfer" onclick="location.href='transfer.html'">Money Transfer</button>
+      <button class="btn btn-trading"  onclick="location.href='trading.html'">Trading</button>
+      <button class="btn btn-settings" onclick="location.href='settings.html'">Settings</button>
+    </div>
+    <button class="logout-btn" onclick="logout()">Sign out</button>
+  </div>
+  <button class="hidden-add-btn" id="admin-btn" style="display:none" onclick="location.href='admin.html'">+</button>
+
+  <script>
+    const user = API.getCurrentUser();
+    if (!user) { location.href = 'index.html'; }
+    else {
+      document.getElementById('user-name').textContent = user.name;
+      if (user.isAdmin) document.getElementById('admin-btn').style.display = 'flex';
+    }
+    function logout() { API.clearSession(); location.href = 'index.html'; }
+  </script>
+</body>
+</html>

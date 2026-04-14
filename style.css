@@ -1,0 +1,373 @@
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--gold:#f7a600;--bg:#0a0a0a;--panel:#111;--border:#222;--text:#e8e8e8;--muted:#666;--red:#ff4d4d;--green:#00c896;}
+
+body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+body::before{content:'';position:fixed;top:-30%;left:50%;transform:translateX(-50%);width:700px;height:400px;background:radial-gradient(ellipse,rgba(247,166,0,0.07) 0%,transparent 70%);pointer-events:none;z-index:0;}
+body::after{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(247,166,0,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(247,166,0,0.03) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;z-index:0;}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+
+/* LOGO */
+.logo{font-family:'Space Mono',monospace;font-size:13px;letter-spacing:8px;color:var(--gold);text-transform:uppercase;margin-bottom:40px;}
+.logo.small{font-size:11px;letter-spacing:6px;margin-bottom:0;}
+
+/* LOGIN */
+#login-screen{position:relative;z-index:1;text-align:center;padding:60px 40px;min-width:320px;animation:fadeUp 0.9s ease forwards;}
+.login-title{font-size:26px;font-weight:800;margin-bottom:8px;}
+.login-sub{font-size:13px;color:var(--muted);letter-spacing:1px;}
+.divider{width:60px;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:32px auto;}
+.btn-google{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:14px 24px;background:#fff;color:#333;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;letter-spacing:1px;border:none;cursor:pointer;transition:all 0.2s;}
+.btn-google:hover{background:#f5f5f5;transform:translateY(-2px);box-shadow:0 8px 24px rgba(255,255,255,0.15);}
+.or-divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px;margin:24px 0;letter-spacing:2px;text-transform:uppercase;}
+.or-divider::before,.or-divider::after{content:'';flex:1;height:1px;background:var(--border);}
+.add-account-row{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border:1px solid var(--border);}
+.add-label{font-size:13px;color:var(--muted);letter-spacing:1px;}
+.add-btn{width:36px;height:36px;background:var(--gold);color:#000;font-size:22px;font-weight:700;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;line-height:1;}
+.add-btn:hover{transform:scale(1.1);box-shadow:0 0 16px rgba(247,166,0,0.5);}
+
+/* WELCOME */
+#main-screen{position:relative;z-index:1;text-align:center;padding:60px 40px;animation:fadeUp 0.9s ease forwards;}
+.welcome-label{font-size:13px;letter-spacing:4px;color:var(--muted);text-transform:uppercase;margin-bottom:14px;}
+.welcome-name{font-size:clamp(34px,6vw,58px);font-weight:800;letter-spacing:-1px;line-height:1.1;}
+.welcome-name span{color:var(--gold);}
+.welcome-sub{font-size:13px;color:var(--muted);margin-top:10px;letter-spacing:2px;text-transform:uppercase;}
+.buttons-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:36px;width:290px;margin-left:auto;margin-right:auto;}
+.btn{padding:14px 20px;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;border:none;cursor:pointer;transition:all 0.2s;}
+.btn-balance{background:var(--gold);color:#000;clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);}
+.btn-balance:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(247,166,0,0.4);}
+.btn-transfer{background:transparent;color:var(--gold);border:1px solid var(--gold);}
+.btn-transfer:hover{background:rgba(247,166,0,0.08);transform:translateY(-2px);}
+.btn-settings{background:#1a1a1a;color:var(--text);border:1px solid var(--border);}
+.btn-settings:hover{border-color:var(--gold);color:var(--gold);}
+.btn-edit{background:#1a1a1a;color:var(--gold);border:1px solid var(--border);font-size:22px;font-weight:400;letter-spacing:0;display:flex;align-items:center;justify-content:center;}
+.btn-edit:hover{border-color:var(--gold);background:rgba(247,166,0,0.08);}
+
+/* PIN BOX */
+body.center-page{background:var(--bg);}
+.pin-box{background:var(--panel);border:1px solid var(--border);padding:40px 44px;text-align:center;width:360px;position:relative;z-index:1;animation:fadeUp 0.5s ease forwards;}
+.pin-box.wide{width:400px;}
+.pin-box::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent);}
+.pin-top-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;}
+.back-btn{background:none;border:1px solid var(--border);color:var(--muted);font-family:'Syne',sans-serif;font-size:11px;letter-spacing:1px;padding:6px 14px;cursor:pointer;transition:all 0.2s;}
+.back-btn:hover{border-color:var(--gold);color:var(--gold);}
+.pin-icon{width:54px;height:54px;border:2px solid var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;}
+.pin-icon svg{width:22px;height:22px;fill:var(--gold);}
+.step-icon{font-size:40px;margin-bottom:12px;}
+.pin-title{font-size:17px;font-weight:700;letter-spacing:1px;margin-bottom:6px;}
+.pin-subtitle{font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:24px;}
+.pin-dots{display:flex;justify-content:center;gap:14px;margin-bottom:10px;}
+.dot{width:14px;height:14px;border:2px solid var(--border);border-radius:50%;transition:all 0.2s;}
+.dot.filled{background:var(--gold);border-color:var(--gold);box-shadow:0 0 10px rgba(247,166,0,0.5);}
+.dot.shake{animation:shake 0.4s ease;border-color:var(--red);background:var(--red);}
+.error-msg{font-size:11px;color:var(--red);letter-spacing:1px;height:18px;margin-bottom:16px;opacity:0;transition:opacity 0.3s;}
+.error-msg.visible{opacity:1;}
+.numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.num-btn{background:#1a1a1a;border:1px solid var(--border);color:var(--text);font-family:'Space Mono',monospace;font-size:18px;font-weight:700;padding:16px;cursor:pointer;transition:all 0.15s;border-radius:2px;}
+.num-btn:hover{background:#222;border-color:var(--gold);color:var(--gold);}
+.num-btn:active{transform:scale(0.95);}
+.cancel-btn{font-size:14px;color:var(--muted);}
+.cancel-btn:hover{color:var(--red);border-color:var(--red);}
+.del-btn{font-size:16px;}
+
+/* INPUT FIELDS */
+.field-label{font-size:12px;color:var(--muted);letter-spacing:1px;text-align:left;margin-bottom:8px;}
+.text-input{width:100%;background:#1a1a1a;border:1px solid var(--border);color:var(--text);font-family:'Space Mono',monospace;font-size:14px;padding:12px 14px;outline:none;transition:border-color 0.2s;margin-bottom:6px;}
+.text-input:focus{border-color:var(--gold);}
+.action-btn{width:100%;margin-top:16px;padding:14px;background:var(--gold);color:#000;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;border:none;cursor:pointer;transition:all 0.2s;}
+.action-btn:hover{opacity:0.9;transform:translateY(-1px);}
+
+/* RESULT */
+.result-icon{font-size:52px;margin-bottom:16px;}
+.result-icon.success{color:var(--green);}
+.result-icon.fail{color:var(--red);}
+.result-sub{font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:24px;padding:0 8px;}
+
+/* BALANCE PAGE */
+body.balance-page{background:#fff;color:#111;}
+body.balance-page::before,body.balance-page::after{display:none;}
+.balance-box{text-align:center;padding:60px 52px;max-width:480px;width:100%;animation:fadeUp 0.5s ease forwards;}
+.balance-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:64px;}
+.close-btn{background:none;border:1px solid #ddd;color:#999;font-family:'Syne',sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;padding:8px 16px;cursor:pointer;transition:all 0.2s;}
+.close-btn:hover{border-color:#999;color:#333;}
+.balance-label{font-size:14px;letter-spacing:3px;text-transform:uppercase;color:#999;margin-bottom:20px;}
+.balance-amount{font-family:'Space Mono',monospace;font-size:clamp(42px,8vw,68px);font-weight:700;color:#111;letter-spacing:-2px;line-height:1;}
+.balance-divider{width:50px;height:3px;background:#f7a600;margin:28px auto;}
+.balance-note{font-size:13px;color:#aaa;line-height:1.8;max-width:280px;margin:0 auto;}
+
+/* SETTINGS */
+body.settings-page{background:var(--bg);}
+.settings-box{background:var(--panel);border:1px solid var(--border);padding:40px 44px;width:420px;position:relative;z-index:1;animation:fadeUp 0.5s ease forwards;}
+.settings-box::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent);}
+.settings-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;}
+.settings-title{font-size:20px;font-weight:800;letter-spacing:1px;margin-bottom:4px;}
+.settings-divider{width:100%;height:1px;background:var(--border);margin-bottom:24px;}
+.settings-row{padding:14px 0;border-bottom:1px solid var(--border);}
+.settings-row:last-child{border-bottom:none;}
+.settings-field-label{font-size:11px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:5px;}
+.settings-field-value{font-size:15px;font-weight:600;}
+.settings-field-value.mono{font-family:'Space Mono',monospace;color:var(--gold);letter-spacing:2px;}
+
+/* TRANSFER SUMMARY */
+.transfer-summary{font-family:'Space Mono',monospace;font-size:12px;color:#f7a600;letter-spacing:1px;margin-bottom:16px;padding:10px 14px;border:1px solid #222;background:#1a1a1a;}
+.new-balance-display{font-family:'Space Mono',monospace;font-size:15px;color:#00c896;margin-bottom:20px;padding:10px 14px;border:1px solid #0a3a2a;background:#051a10;}
+.current-bal-box{font-size:13px;color:var(--muted);padding:12px 14px;border:1px solid var(--border);background:#1a1a1a;margin-bottom:4px;}
+
+/* ── HIDDEN ADMIN BUTTON ── */
+.hidden-add-btn {
+  position: fixed;
+  bottom: 12px;
+  right: 14px;
+  width: 28px; height: 28px;
+  background: #1a1a1a;
+  border: 1px solid #222;
+  color: #333;
+  font-size: 16px;
+  cursor: pointer;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.3s;
+  z-index: 50;
+  opacity: 0.3;
+}
+.hidden-add-btn:hover { opacity: 1; color: var(--gold); border-color: var(--gold); }
+
+/* ── UPDATED BUTTONS GRID ── */
+.buttons-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 36px;
+  width: 300px;
+  margin-left: auto; margin-right: auto;
+}
+.btn-trading {
+  background: transparent;
+  color: #00c896;
+  border: 1px solid #00c896;
+  grid-column: 1 / -1;
+}
+.btn-trading:hover { background: rgba(0,200,150,0.08); transform: translateY(-2px); }
+
+/* ── TRADING PAGE ── */
+body.trading-page {
+  background: #0a0a0a;
+  color: #e8e8e8;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-height: 100vh;
+  padding: 0;
+}
+body.trading-page::before, body.trading-page::after { display: none; }
+
+.trade-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid #1a1a1a;
+  background: #0d0d0d;
+  position: sticky; top: 0; z-index: 10;
+}
+.back-btn-trade {
+  background: none; border: 1px solid #222; color: #666;
+  font-family: 'Syne', sans-serif; font-size: 11px;
+  letter-spacing: 1px; padding: 6px 12px; cursor: pointer; transition: all 0.2s;
+}
+.back-btn-trade:hover { border-color: #f7a600; color: #f7a600; }
+.trade-pair { font-family: 'Space Mono', monospace; font-size: 16px; font-weight: 700; color: #fff; }
+.trade-pair span { color: #666; }
+.trade-price-block { text-align: right; }
+.trade-current-price { font-family: 'Space Mono', monospace; font-size: 18px; font-weight: 700; color: #00c896; }
+.trade-change { font-size: 12px; font-weight: 700; margin-top: 2px; }
+.trade-change.green { color: #00c896; }
+.trade-change.red   { color: #ff4d4d; }
+
+.trade-stats {
+  display: grid; grid-template-columns: repeat(4,1fr);
+  padding: 10px 16px; gap: 4px;
+  background: #0d0d0d; border-bottom: 1px solid #1a1a1a;
+}
+.stat-item { display: flex; flex-direction: column; align-items: center; }
+.stat-label { font-size: 9px; color: #555; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 3px; }
+.stat-val   { font-family: 'Space Mono', monospace; font-size: 11px; color: #ccc; }
+.stat-val.green { color: #00c896; }
+
+#chart-container {
+  width: 100%; height: 320px;
+  background: #0a0a0a;
+}
+
+.timeframe-row {
+  display: flex; gap: 6px;
+  padding: 10px 16px;
+  background: #0d0d0d;
+  border-bottom: 1px solid #1a1a1a;
+}
+.tf-btn {
+  background: #1a1a1a; border: 1px solid #222; color: #666;
+  font-family: 'Space Mono', monospace; font-size: 11px;
+  padding: 5px 12px; cursor: pointer; transition: all 0.15s; border-radius: 2px;
+}
+.tf-btn:hover  { border-color: #f7a600; color: #f7a600; }
+.tf-btn.active { background: #f7a600; border-color: #f7a600; color: #000; font-weight: 700; }
+
+.ma-row {
+  display: flex; gap: 14px; padding: 8px 16px;
+  background: #0a0a0a; border-bottom: 1px solid #1a1a1a; flex-wrap: wrap;
+}
+.ma-tag { font-family: 'Space Mono', monospace; font-size: 11px; }
+.ma7  { color: #f7a600; }
+.ma14 { color: #4fc3f7; }
+.ma28 { color: #ce93d8; }
+
+.trade-panel {
+  background: #0d0d0d;
+  border-bottom: 1px solid #1a1a1a;
+  padding: 16px;
+}
+.panel-tabs { display: flex; margin-bottom: 16px; }
+.panel-tab {
+  flex: 1; padding: 10px; font-family: 'Syne', sans-serif;
+  font-size: 13px; font-weight: 700; letter-spacing: 2px;
+  background: #1a1a1a; border: 1px solid #222; color: #555; cursor: pointer; transition: all 0.2s;
+}
+.panel-tab:first-child { border-right: none; }
+#tab-buy.active  { background: rgba(0,200,150,0.12); border-color: #00c896; color: #00c896; }
+#tab-sell.active { background: rgba(255,77,77,0.12);  border-color: #ff4d4d; color: #ff4d4d; }
+.panel-label { font-size: 11px; color: #666; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+.panel-input {
+  width: 100%; background: #111; border: 1px solid #222; color: #e8e8e8;
+  font-family: 'Space Mono', monospace; font-size: 15px;
+  padding: 11px 14px; outline: none; transition: border-color 0.2s; margin-bottom: 8px;
+}
+.panel-input:focus { border-color: #f7a600; }
+.panel-cost, .panel-avail {
+  font-family: 'Space Mono', monospace; font-size: 12px; color: #555; margin-bottom: 6px;
+}
+.panel-avail { margin-bottom: 14px; }
+.buy-btn  { width:100%; padding:13px; background:#00c896; color:#000; font-family:'Syne',sans-serif; font-size:13px; font-weight:700; letter-spacing:2px; text-transform:uppercase; border:none; cursor:pointer; transition:all 0.2s; }
+.sell-btn { width:100%; padding:13px; background:#ff4d4d; color:#fff; font-family:'Syne',sans-serif; font-size:13px; font-weight:700; letter-spacing:2px; text-transform:uppercase; border:none; cursor:pointer; transition:all 0.2s; }
+.buy-btn:hover  { opacity: 0.85; transform: translateY(-1px); }
+.sell-btn:hover { opacity: 0.85; transform: translateY(-1px); }
+.trade-error { font-size: 12px; color: #ff4d4d; margin-top: 8px; min-height: 18px; font-family: 'Space Mono', monospace; }
+
+.trade-history { padding: 16px; }
+.history-title { font-size: 12px; color: #555; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 12px; }
+.no-history { font-size: 12px; color: #333; font-family: 'Space Mono', monospace; text-align: center; padding: 20px; }
+.history-item {
+  display: grid; grid-template-columns: 50px 1fr 1fr 1fr;
+  grid-template-rows: auto auto;
+  gap: 2px 8px;
+  padding: 10px 12px; margin-bottom: 6px;
+  border: 1px solid #1a1a1a; background: #0d0d0d;
+  font-family: 'Space Mono', monospace; font-size: 11px;
+}
+.hist-buy  { border-left: 3px solid #00c896; }
+.hist-sell { border-left: 3px solid #ff4d4d; }
+.hist-type { font-weight: 700; font-size: 12px; }
+.hist-buy  .hist-type { color: #00c896; }
+.hist-sell .hist-type { color: #ff4d4d; }
+.hist-amt   { color: #e8e8e8; }
+.hist-price { color: #888; }
+.hist-total { font-weight: 700; }
+.hist-buy  .hist-total { color: #ff4d4d; }
+.hist-sell .hist-total { color: #00c896; }
+.hist-time  { color: #444; font-size: 10px; grid-column: 1 / -1; margin-top: 4px; }
+
+/* FLASH */
+.flash-msg {
+  position: fixed; bottom: 60px; left: 50%; transform: translateX(-50%);
+  background: #111; border: 1px solid #00c896; color: #00c896;
+  font-family: 'Space Mono', monospace; font-size: 12px;
+  padding: 10px 20px; z-index: 999; transition: opacity 0.5s;
+  white-space: nowrap;
+}
+
+/* ── ADMIN PAGE ── */
+.admin-choice-btns { display:flex; flex-direction:column; gap:12px; margin-top:8px; }
+.admin-choice-btn {
+  display:flex; align-items:center; gap:14px;
+  padding:16px 20px; background:#1a1a1a; border:1px solid #222;
+  cursor:pointer; transition:all 0.2s; text-align:left;
+}
+.admin-choice-btn:hover { border-color:#f7a600; background:#1f1a00; }
+.balance-choice:hover { border-color:#f7a600; }
+.trading-choice:hover { border-color:#00c896; background:#001a0f; }
+.choice-icon  { font-size:28px; }
+.choice-label { font-family:'Syne',sans-serif; font-size:15px; font-weight:700; color:#e8e8e8; display:block; }
+.choice-sub   { font-size:11px; color:#666; letter-spacing:1px; display:block; margin-top:2px; }
+
+.price-note {
+  font-size:12px; color:#888; padding:10px 14px;
+  border:1px solid #222; background:#1a1a1a; margin-bottom:4px; line-height:1.6;
+}
+.price-note strong { color:#f7a600; }
+
+.countdown-label { font-size:12px; color:#888; margin-bottom:6px; }
+.countdown-bar-bg {
+  width:100%; height:6px; background:#1a1a1a;
+  border:1px solid #222; border-radius:3px; overflow:hidden;
+}
+.countdown-bar-fill {
+  height:100%; width:100%;
+  background:linear-gradient(90deg,#ff4d4d,#f7a600);
+  transition:width 1s linear;
+  border-radius:3px;
+}
+
+/* ── CUSTOM PRICE BANNER ── */
+.custom-banner {
+  background:#1a0d00; border-bottom:1px solid #f7a600;
+  padding:8px 16px; font-size:12px; color:#ccc;
+  font-family:'Space Mono',monospace; text-align:center;
+  letter-spacing:1px;
+}
+
+/* ── LOGOUT BUTTON ── */
+.logout-btn {
+  margin-top: 28px;
+  background: none;
+  border: 1px solid #222;
+  color: #444;
+  font-family: 'Syne', sans-serif;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 8px 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.logout-btn:hover { border-color: #ff4d4d; color: #ff4d4d; }
+
+/* ── GOOGLE SIGN IN ── */
+.g_id_signin { display: flex; justify-content: center; margin-bottom: 4px; }
+
+/* ── USER SEARCH ── */
+.user-search-item {
+  display:flex; align-items:center; gap:10px;
+  padding:10px 12px; cursor:pointer;
+  border:1px solid #1a1a1a; margin-bottom:4px;
+  background:#111; transition:all 0.15s;
+}
+.user-search-item:hover { border-color:#f7a600; background:#1a1200; }
+.user-item-name  { font-weight:700; font-size:13px; flex:1; }
+.user-item-email { font-size:11px; color:#666; flex:2; }
+.user-item-bal   { font-family:'Space Mono',monospace; font-size:12px; color:#00c896; }
+
+/* LOGIN FORM */
+.login-form-box { width:100%; max-width:320px; margin:0 auto; }
+
+/* ── SPINNER ── */
+.spinner {
+  width: 40px; height: 40px;
+  border: 3px solid #222;
+  border-top-color: #f7a600;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }

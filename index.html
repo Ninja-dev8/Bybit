@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Bybit — Sign In</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+  <script src="db.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <div id="login-screen">
+    <div class="logo">BYBIT</div>
+    <div class="login-title">Sign in to your account</div>
+    <div class="login-sub">Access your crypto portfolio securely</div>
+    <div class="divider"></div>
+
+    <div id="g_id_onload"
+      data-client_id="147448249560-8k0btaa7pta7irmb2tmvk90mmr3rd20b.apps.googleusercontent.com"
+      data-callback="handleGoogleLogin"
+      data-auto_prompt="false">
+    </div>
+    <div class="g_id_signin"
+      data-type="standard" data-size="large"
+      data-theme="filled_black" data-text="continue_with"
+      data-shape="rectangular" data-logo_alignment="left" data-width="300">
+    </div>
+
+    <div class="or-divider"><span>or</span></div>
+
+    <div class="login-form-box">
+      <!-- Email Login -->
+      <div id="email-login-section">
+        <div class="field-label">Email address</div>
+        <input class="text-input" id="login-email" type="email" placeholder="your@email.com"/>
+        <div id="login-pass-wrap" style="display:none;margin-top:10px">
+          <div class="field-label">Password</div>
+          <input class="text-input" id="login-pass" type="password" placeholder="Enter password"/>
+          <button class="action-btn" style="margin-top:12px" onclick="doLogin()">Sign In</button>
+        </div>
+        <button class="action-btn" id="email-next-btn" style="margin-top:10px" onclick="checkEmail()">Continue →</button>
+        <div class="trade-error" id="login-error" style="margin-top:8px"></div>
+      </div>
+
+      <div class="or-divider" style="margin:16px 0"><span>new user?</span></div>
+
+      <div class="add-account-row">
+        <span class="add-label">Create new account</span>
+        <button class="add-btn" onclick="toggleRegister()">+</button>
+      </div>
+
+      <div id="register-section" style="display:none;margin-top:16px">
+        <div class="field-label">Full Name</div>
+        <input class="text-input" id="reg-name" type="text" placeholder="Your full name" style="margin-bottom:10px"/>
+        <div class="field-label">Email</div>
+        <input class="text-input" id="reg-email" type="email" placeholder="your@email.com" style="margin-bottom:10px"/>
+        <div class="field-label">Password <span style="color:#666;font-size:10px">(letters + numbers, min 6)</span></div>
+        <input class="text-input" id="reg-pass" type="password" placeholder="e.g. myPass123" style="margin-bottom:12px"/>
+        <button class="action-btn" id="reg-btn" onclick="doRegister()">Create Account</button>
+        <div class="trade-error" id="reg-error" style="margin-top:8px"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="loading-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:999;display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px">
+    <div class="spinner"></div>
+    <div style="font-family:'Space Mono',monospace;font-size:13px;color:#f7a600;letter-spacing:2px" id="loading-msg">Loading...</div>
+  </div>
+
+  <script>
+    if (API.getSession()) location.href = 'welcome.html';
+
+    function showLoading(msg) {
+      const el = document.getElementById('loading-overlay');
+      el.style.display = 'flex';
+      document.getElementById('loading-msg').textContent = msg || 'Loading...';
+    }
+    function hideLoading() { document.getElementById('loading-overlay').style.display = 'none'; }
+
+    async function handleGoogleLogin(response) {
+      showLoading('Signing in with Google...');
+      const payload = parseJwt(response.credential);
+      const res = await API.googleLogin(payload.email, payload.name);
+      hideLoading();
+      if (res.error) { showErr('login-error', res.error); return; }
+      API.setSession(res.user);
+      location.href = 'welcome.html';
+    }
+
+    async function checkEmail() {
+      const email = document.getElementById('login-email').value.trim();
+      if (!email || !email.includes('@')) { showErr('login-error','Enter a valid email.'); return; }
+      showLoading('Checking account...');
+      const res = await API.call('auth', { action:'get_user', email });
+      hideLoading();
+      if (res.error) { showErr('login-error','No account found. Please register.'); return; }
+      document.getElementById('login-pass-wrap').style.display = 'block';
+      document.getElementById('email-next-btn').style.display = 'none';
+      document.getElementById('login-error').textContent = '';
+    }
+
+    async function doLogin() {
+      const email = document.getElementById('login-email').value.trim();
+      const pass  = document.getElementById('login-pass').value;
+      showLoading('Signing in...');
+      const res = await API.login(email, pass);
+      hideLoading();
+      if (res.error) { showErr('login-error', res.error); return; }
+      API.setSession(res.user);
+      location.href = 'welcome.html';
+    }
+
+    function toggleRegister() {
+      const s = document.getElementById('register-section');
+      s.style.display = s.style.display === 'none' ? 'block' : 'none';
+    }
+
+    async function doRegister() {
+      const name  = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const pass  = document.getElementById('reg-pass').value;
+      if (!name)  { showErr('reg-error','Enter your name.'); return; }
+      if (!email || !email.includes('@')) { showErr('reg-error','Enter a valid email.'); return; }
+      const btn = document.getElementById('reg-btn');
+      btn.textContent = 'Creating...'; btn.disabled = true;
+      showLoading('Creating account...');
+      const res = await API.register(name, email, pass);
+      hideLoading();
+      btn.textContent = 'Create Account'; btn.disabled = false;
+      if (res.error) { showErr('reg-error', res.error); return; }
+      API.setSession(res.user);
+      location.href = 'welcome.html';
+    }
+
+    function showErr(id, msg) { const el=document.getElementById(id); el.textContent=msg; }
+
+    function parseJwt(token) {
+      const base64 = token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+      return JSON.parse(decodeURIComponent(atob(base64).split('').map(c =>
+        '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join('')));
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('login-pass')?.addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+      document.getElementById('login-email').addEventListener('keydown', e => { if(e.key==='Enter') checkEmail(); });
+      document.getElementById('reg-pass')?.addEventListener('keydown', e => { if(e.key==='Enter') doRegister(); });
+    });
+  </script>
+</body>
+</html>

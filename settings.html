@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Bybit — Settings</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+  <script src="db.js"></script>
+</head>
+<body class="settings-page">
+  <div class="settings-box">
+    <div class="settings-header">
+      <div class="logo small">BYBIT</div>
+      <button class="back-btn" onclick="location.href='welcome.html'">← Back</button>
+    </div>
+    <div class="settings-title">Account Settings</div>
+    <div class="settings-divider"></div>
+    <div class="settings-row"><div class="settings-field-label">Account Name</div><div class="settings-field-value" id="s-name">—</div></div>
+    <div class="settings-row"><div class="settings-field-label">Email</div><div class="settings-field-value" id="s-email">—</div></div>
+    <div class="settings-row"><div class="settings-field-label">Account ID</div><div class="settings-field-value mono" id="s-accid">—</div></div>
+    <div class="settings-row"><div class="settings-field-label">Account Type</div><div class="settings-field-value" id="s-type">—</div></div>
+    <div class="settings-row"><div class="settings-field-label">Currency</div><div class="settings-field-value">USD</div></div>
+  </div>
+  <script>
+    const user = API.getCurrentUser();
+    if (!user) { location.href='index.html'; }
+    else {
+      document.getElementById('s-name').textContent  = user.name;
+      document.getElementById('s-email').textContent = user.email;
+      document.getElementById('s-accid').textContent = user.accountId;
+      document.getElementById('s-type').textContent  = user.isAdmin ? 'Admin Account' : 'Standard Account';
+    }
+  </script>
+</body>
+</html>

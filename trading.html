@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Bybit — BTC/USDT Trading</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+  <script src="db.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+</head>
+<body class="trading-page">
+
+  <div class="trade-topbar">
+    <button class="back-btn-trade" onclick="location.href='welcome.html'">← Back</button>
+    <div class="trade-pair">BTC<span>/USDT</span></div>
+    <div class="trade-price-block">
+      <div class="trade-current-price" id="current-price">—</div>
+      <div class="trade-change" id="price-change">—</div>
+    </div>
+  </div>
+
+  <!-- CUSTOM PRICE BANNER -->
+  <div id="custom-banner" style="display:none" class="custom-banner">
+    ⚙️ Custom price active — reverts in <span id="banner-secs" style="font-weight:700;color:#f7a600">60s</span>
+  </div>
+
+  <div class="trade-stats">
+    <div class="stat-item"><span class="stat-label">24H High</span><span class="stat-val" id="high24">—</span></div>
+    <div class="stat-item"><span class="stat-label">24H Low</span><span class="stat-val" id="low24">—</span></div>
+    <div class="stat-item"><span class="stat-label">My BTC</span><span class="stat-val green" id="my-btc-display">0.00000000</span></div>
+    <div class="stat-item"><span class="stat-label">Balance</span><span class="stat-val" id="trade-balance">—</span></div>
+  </div>
+
+  <div id="chart-container"></div>
+
+  <div class="timeframe-row">
+    <button class="tf-btn active" onclick="setTF('1m',this)">1m</button>
+    <button class="tf-btn" onclick="setTF('5m',this)">5m</button>
+    <button class="tf-btn" onclick="setTF('15m',this)">15m</button>
+    <button class="tf-btn" onclick="setTF('1h',this)">1h</button>
+    <button class="tf-btn" onclick="setTF('4h',this)">4h</button>
+  </div>
+
+  <div class="ma-row">
+    <span class="ma-tag ma7">MA7: <span id="ma7">—</span></span>
+    <span class="ma-tag ma14">MA14: <span id="ma14">—</span></span>
+    <span class="ma-tag ma28">MA28: <span id="ma28">—</span></span>
+  </div>
+
+  <div class="trade-panel">
+    <div class="panel-tabs">
+      <button class="panel-tab active" id="tab-buy"  onclick="switchTab('buy')">BUY</button>
+      <button class="panel-tab"        id="tab-sell" onclick="switchTab('sell')">SELL</button>
+    </div>
+
+    <div id="buy-panel">
+      <div class="panel-label">Amount (BTC)</div>
+      <input class="panel-input" id="buy-amount" type="number" placeholder="e.g. 0.001" min="0.00001" step="0.00001"/>
+      <div class="panel-cost" id="buy-cost">Cost: —</div>
+      <div class="panel-avail">Available: <span id="buy-avail">—</span></div>
+      <button class="buy-btn" onclick="executeBuy()">BUY BTC</button>
+      <div class="trade-error" id="buy-error"></div>
+    </div>
+
+    <div id="sell-panel" style="display:none">
+      <div class="panel-label">Amount (BTC)</div>
+      <input class="panel-input" id="sell-amount" type="number" placeholder="e.g. 0.001" min="0.00001" step="0.00001"/>
+      <div class="panel-cost" id="sell-revenue">Revenue: —</div>
+      <div class="panel-avail">Available BTC: <span id="sell-avail">—</span></div>
+      <button class="sell-btn" onclick="executeSell()">SELL BTC</button>
+      <div class="trade-error" id="sell-error"></div>
+    </div>
+  </div>
+
+  <div class="trade-history">
+    <div class="history-title">Trade History</div>
+    <div id="history-list"><div class="no-history">No trades yet</div></div>
+  </div>
+
+<script>
+// ── STORAGE via API ──
+let _cachedBal=0, _cachedBtc=0;
+function getBalance()  { return _cachedBal; }
+function setBalance(v) { _cachedBal=v; }
+function getMyBTC()    { return _cachedBtc; }
+function setMyBTC(v)   { _cachedBtc=v; }
+function getHistory()  { return []; }
+function addHistory(t) {}
+function fmt(n,d=2)    { return API.fmt(n,d); }
+
+async function loadUserData() {
+  const u = API.getCurrentUser();
+  if(!u) return;
+  _cachedBal = await API.getBalance(u.email);
+  _cachedBtc = await API.getBTC(u.email);
+  updatePanelInfo();
+}
+
+// ── CUSTOM PRICE LOGIC ──
+function getEffectivePrice(realPrice) {
+  const cp  = localStorage.getItem('bybit_custom_price');
+  const exp = localStorage.getItem('bybit_custom_price_expires');
+  if(cp && exp && Date.now() < parseInt(exp)) {
+    return { price: parseFloat(cp), isCustom: true, remaining: Math.round((parseInt(exp)-Date.now())/1000) };
+  }
+  // expired — clean up
+  if(cp) { localStorage.removeItem('bybit_custom_price'); localStorage.removeItem('bybit_custom_price_expires'); }
+  return { price: realPrice, isCustom: false, remaining: 0 };
+}
+
+const _cu=API.getCurrentUser();if(!_cu)location.href='index.html';
+// ── STATE ──
+let realPrice = 0, currentPrice = 0, currentTF = '1m';
+let chart, candleSeries, ma7Series, ma14Series, ma28Series;
+let candles = [];
+
+// ── CHART ──
+function initChart() {
+  const container = document.getElementById('chart-container');
+  chart = LightweightCharts.createChart(container, {
+    width: container.clientWidth, height: container.clientHeight,
+    layout: { background:{color:'#0a0a0a'}, textColor:'#888' },
+    grid: { vertLines:{color:'#1a1a1a'}, horzLines:{color:'#1a1a1a'} },
+    crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
+    rightPriceScale: { borderColor:'#222', scaleMargins:{top:0.1,bottom:0.2} },
+    timeScale: { borderColor:'#222', timeVisible:true, secondsVisible:false },
+  });
+  candleSeries = chart.addCandlestickSeries({
+    upColor:'#00c896', downColor:'#ff4d4d',
+    borderUpColor:'#00c896', borderDownColor:'#ff4d4d',
+    wickUpColor:'#00c896', wickDownColor:'#ff4d4d',
+  });
+  ma7Series  = chart.addLineSeries({color:'#f7a600',lineWidth:1,priceLineVisible:false,lastValueVisible:false});
+  ma14Series = chart.addLineSeries({color:'#4fc3f7',lineWidth:1,priceLineVisible:false,lastValueVisible:false});
+  ma28Series = chart.addLineSeries({color:'#ce93d8',lineWidth:1,priceLineVisible:false,lastValueVisible:false});
+  window.addEventListener('resize',()=>{ chart.applyOptions({width:container.clientWidth,height:container.clientHeight}); });
+}
+
+// ── FETCH REAL PRICE ──
+async function fetchCurrentPrice() {
+  try {
+    const r=await fetch('https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT');
+    const d=await r.json();
+    realPrice = parseFloat(d.lastPrice);
+    const eff = getEffectivePrice(realPrice);
+    currentPrice = eff.price;
+
+    // update price display
+    document.getElementById('current-price').textContent = fmt(currentPrice,2);
+
+    // change % — compare custom vs real, or real 24h change
+    let changeVal, changeStr;
+    if(eff.isCustom) {
+      changeVal = ((eff.price - realPrice) / realPrice) * 100;
+      changeStr = (changeVal>=0?'+':'')+changeVal.toFixed(2)+'% (custom)';
+    } else {
+      changeVal = parseFloat(d.priceChangePercent);
+      changeStr = (changeVal>=0?'+':'')+changeVal.toFixed(2)+'%';
+    }
+    const chgEl = document.getElementById('price-change');
+    chgEl.textContent = changeStr;
+    chgEl.className = 'trade-change '+(changeVal>=0?'green':'red');
+
+    document.getElementById('high24').textContent = fmt(parseFloat(d.highPrice),2);
+    document.getElementById('low24').textContent  = fmt(parseFloat(d.lowPrice),2);
+
+    // custom banner
+    const banner = document.getElementById('custom-banner');
+    if(eff.isCustom) {
+      banner.style.display='block';
+      document.getElementById('banner-secs').textContent = eff.remaining+'s';
+    } else {
+      banner.style.display='none';
+    }
+
+    updatePanelInfo();
+  } catch(e){ console.log('price err',e); }
+}
+
+// ── CANDLES ──
+const TF_MAP={'1m':'1m','5m':'5m','15m':'15m','1h':'1h','4h':'4h'};
+async function fetchCandles() {
+  try {
+    const r=await fetch(`https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=${TF_MAP[currentTF]}&limit=100`);
+    const data=await r.json();
+    candles=data.map(k=>({
+      time:Math.floor(k[0]/1000),
+      open:parseFloat(k[1]),high:parseFloat(k[2]),
+      low:parseFloat(k[3]),close:parseFloat(k[4]),
+    }));
+
+    // if custom price active, inject a fake last candle
+    const eff=getEffectivePrice(realPrice);
+    if(eff.isCustom && candles.length>0) {
+      const last={...candles[candles.length-1]};
+      last.close=eff.price;
+      last.high=Math.max(last.high,eff.price);
+      last.low=Math.min(last.low,eff.price);
+      candles[candles.length-1]=last;
+    }
+
+    candleSeries.setData(candles);
+    updateMAs();
+    chart.timeScale().fitContent();
+  } catch(e){ console.log('candle err',e); }
+}
+
+function calcMA(data,period) {
+  return data.map((c,i)=>{
+    if(i<period-1) return null;
+    const avg=data.slice(i-period+1,i+1).reduce((s,x)=>s+x.close,0)/period;
+    return {time:c.time,value:avg};
+  }).filter(x=>x!==null);
+}
+function updateMAs() {
+  const m7=calcMA(candles,7),m14=calcMA(candles,14),m28=calcMA(candles,28);
+  ma7Series.setData(m7); ma14Series.setData(m14); ma28Series.setData(m28);
+  if(m7.length)  document.getElementById('ma7').textContent  = m7[m7.length-1].value.toFixed(1);
+  if(m14.length) document.getElementById('ma14').textContent = m14[m14.length-1].value.toFixed(1);
+  if(m28.length) document.getElementById('ma28').textContent = m28[m28.length-1].value.toFixed(1);
+}
+
+function setTF(tf,btn) {
+  currentTF=tf;
+  document.querySelectorAll('.tf-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  fetchCandles();
+}
+
+// ── PANEL ──
+function updatePanelInfo() {
+  const bal=getBalance(), btc=getMyBTC();
+  document.getElementById('buy-avail').textContent  = fmt(bal,2);
+  document.getElementById('sell-avail').textContent = btc.toFixed(8)+' BTC';
+  document.getElementById('my-btc-display').textContent = btc.toFixed(8);
+  document.getElementById('trade-balance').textContent  = fmt(bal,2);
+  const ba=parseFloat(document.getElementById('buy-amount').value)||0;
+  const sa=parseFloat(document.getElementById('sell-amount').value)||0;
+  if(ba>0&&currentPrice>0) document.getElementById('buy-cost').textContent = 'Cost: '+fmt(ba*currentPrice,2);
+  else document.getElementById('buy-cost').textContent='Cost: —';
+  if(sa>0&&currentPrice>0) document.getElementById('sell-revenue').textContent = 'Revenue: '+fmt(sa*currentPrice,2);
+  else document.getElementById('sell-revenue').textContent='Revenue: —';
+}
+document.getElementById('buy-amount').addEventListener('input',updatePanelInfo);
+document.getElementById('sell-amount').addEventListener('input',updatePanelInfo);
+
+function switchTab(tab) {
+  document.getElementById('buy-panel').style.display  = tab==='buy' ?'block':'none';
+  document.getElementById('sell-panel').style.display = tab==='sell'?'block':'none';
+  document.getElementById('tab-buy').classList.toggle('active',  tab==='buy');
+  document.getElementById('tab-sell').classList.toggle('active', tab==='sell');
+}
+
+// ── BUY ──
+async function executeBuy() {
+  const amt=parseFloat(document.getElementById('buy-amount').value);
+  const errEl=document.getElementById('buy-error'); errEl.textContent='';
+  if(!amt||amt<=0){ errEl.textContent='Enter a valid amount.'; return; }
+  const price=getEffectivePrice(realPrice).price||currentPrice;
+  const u=API.getCurrentUser();
+  const res=await API.buyBTC(u.email, amt, price);
+  if(res.error){ errEl.textContent=res.error; return; }
+  _cachedBal=res.newBalance; _cachedBtc=res.newBtc;
+  document.getElementById('buy-amount').value='';
+  updatePanelInfo(); await renderHistory();
+  showFlash('✓ Bought '+amt.toFixed(8)+' BTC @ '+fmt(price,2));
+}
+
+// ── SELL ──
+function executeSell() {
+  const amt=parseFloat(document.getElementById('sell-amount').value);
+  const errEl=document.getElementById('sell-error'); errEl.textContent='';
+  if(!amt||amt<=0){ errEl.textContent='Enter a valid amount.'; return; }
+  const myBTC=getMyBTC();
+  if(amt>myBTC){ errEl.textContent='You only have '+myBTC.toFixed(8)+' BTC'; return; }
+  const price=getEffectivePrice(realPrice).price||currentPrice;
+  const revenue=amt*price;
+  setMyBTC(myBTC-amt);
+  setBalance(getBalance()+revenue);
+  addHistory({type:'SELL',amount:amt,price:price,total:revenue,time:new Date().toLocaleString()});
+  document.getElementById('sell-amount').value='';
+  updatePanelInfo(); renderHistory();
+  showFlash('✓ Sold '+amt.toFixed(8)+' BTC @ '+fmt(price,2));
+}
+
+// ── FLASH ──
+function showFlash(msg) {
+  let f=document.getElementById('flash');
+  if(!f){f=document.createElement('div');f.id='flash';document.body.appendChild(f);}
+  f.textContent=msg; f.className='flash-msg green'; f.style.opacity='1';
+  setTimeout(()=>{ f.style.opacity='0'; },3000);
+}
+
+// ── HISTORY ──
+async function renderHistory() {
+  const list=document.getElementById('history-list');
+  const u=API.getCurrentUser();
+  if(!u){list.innerHTML='<div class="no-history">No trades yet</div>';return;}
+  const h=await API.getTrades(u.email);
+  if(!h.length){ list.innerHTML='<div class="no-history">No trades yet</div>'; return; }
+  list.innerHTML=h.map(t=>`
+    <div class="history-item ${t.type==='BUY_BTC'?'hist-buy':'hist-sell'}">
+      <span class="hist-type">${t.type==='BUY_BTC'?'BUY':'SELL'}</span>
+      <span class="hist-amt">${parseFloat(t.btcAmount).toFixed(8)} BTC</span>
+      <span class="hist-price">@ $${parseFloat(t.price).toLocaleString('en-US',{minimumFractionDigits:2})}</span>
+      <span class="hist-total">${t.type==='BUY_BTC'?'-':'+'}${fmt(t.type==='BUY_BTC'?t.cost:t.revenue,2)}</span>
+      <span class="hist-time">${new Date(t.time).toLocaleString()}</span>
+    </div>`).join('');
+}
+
+// ── INIT ──
+initChart();
+fetchCurrentPrice();
+fetchCandles();
+loadUserData();
+renderHistory();
+setInterval(fetchCurrentPrice, 3000);
+setInterval(fetchCandles, 30000);
+</script>
+</body>
+</html>

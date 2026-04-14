@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Bybit — Transfer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+  <script src="db.js"></script>
+</head>
+<body class="center-page">
+  <div class="pin-box wide" id="s1">
+    <div class="pin-top-bar"><div class="logo small">BYBIT</div><button class="back-btn" onclick="location.href='welcome.html'">← Back</button></div>
+    <div class="step-icon">💸</div><div class="pin-title">Money Transfer</div><div class="pin-subtitle">Step 1 — Recipient</div>
+    <div class="field-label">10-digit Account ID</div>
+    <input class="text-input" id="to-id" type="text" placeholder="1234567890" maxlength="10"/>
+    <div class="error-msg" id="err1">Invalid account ID.</div>
+    <button class="action-btn" onclick="step2()">Next →</button>
+  </div>
+  <div class="pin-box wide" id="s2" style="display:none">
+    <div class="pin-top-bar"><div class="logo small">BYBIT</div><button class="back-btn" onclick="sw('s1')">← Back</button></div>
+    <div class="step-icon">💵</div><div class="pin-title">Enter Amount</div><div class="pin-subtitle">Step 2 — Amount</div>
+    <div class="field-label">Sending to: <span id="to-name" style="color:#f7a600"></span></div>
+    <div class="field-label" style="margin-top:6px">Your balance: <span id="my-bal" style="color:#f7a600;font-family:'Space Mono',monospace"></span></div>
+    <input class="text-input" id="amt" type="number" placeholder="Amount USD" min="0.01" step="0.01" style="margin-top:10px"/>
+    <div class="error-msg" id="err2">Enter valid amount.</div>
+    <button class="action-btn" onclick="step3()">Next →</button>
+  </div>
+  <div class="pin-box" id="s3" style="display:none">
+    <div class="pin-top-bar"><div class="logo small">BYBIT</div><button class="back-btn" onclick="sw('s2')">← Back</button></div>
+    <div class="pin-icon"><svg viewBox="0 0 24 24"><path d="M18 8h-1V6A5 5 0 0 0 7 6v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zm-6 9a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm3.1-9H8.9V6a3.1 3.1 0 0 1 6.2 0v2z"/></svg></div>
+    <div class="pin-title">Confirm</div><div class="pin-subtitle">Step 3 — PIN</div>
+    <div class="transfer-summary" id="summary"></div>
+    <div class="pin-dots"><div class="dot" id="p1"></div><div class="dot" id="p2"></div><div class="dot" id="p3"></div><div class="dot" id="p4"></div><div class="dot" id="p5"></div><div class="dot" id="p6"></div></div>
+    <div class="error-msg" id="err3">Incorrect PIN.</div>
+    <div class="numpad">
+      <button class="num-btn" onclick="pe('1')">1</button><button class="num-btn" onclick="pe('2')">2</button><button class="num-btn" onclick="pe('3')">3</button>
+      <button class="num-btn" onclick="pe('4')">4</button><button class="num-btn" onclick="pe('5')">5</button><button class="num-btn" onclick="pe('6')">6</button>
+      <button class="num-btn" onclick="pe('7')">7</button><button class="num-btn" onclick="pe('8')">8</button><button class="num-btn" onclick="pe('9')">9</button>
+      <button class="num-btn cancel-btn" onclick="location.href='welcome.html'">✕</button>
+      <button class="num-btn" onclick="pe('0')">0</button>
+      <button class="num-btn del-btn" onclick="pd()">⌫</button>
+    </div>
+  </div>
+  <div class="pin-box" id="s4" style="display:none">
+    <div class="result-icon success">✓</div><div class="pin-title">Done!</div>
+    <div class="result-sub" id="done-msg"></div><div class="new-balance-display" id="new-bal"></div>
+    <button class="action-btn" onclick="location.href='welcome.html'">Home</button>
+  </div>
+  <div class="pin-box" id="s5" style="display:none">
+    <div class="result-icon fail">✕</div><div class="pin-title" style="color:#ff4d4d">Failed</div>
+    <div class="result-sub" id="fail-msg"></div>
+    <button class="action-btn" onclick="location.href='welcome.html'">Home</button>
+  </div>
+  <script>
+    const user = API.getCurrentUser(); if(!user) location.href='index.html';
+    const PIN='742896'; let pp='', tAmt=0, toAccId='';
+    function sw(id){['s1','s2','s3','s4','s5'].forEach(s=>{const el=document.getElementById(s);if(el)el.style.display='none';});document.getElementById(id).style.display='block';}
+    async function step2(){
+      const id=document.getElementById('to-id').value.trim();
+      if(!/^\d{10}$/.test(id)){document.getElementById('err1').classList.add('visible');return;}
+      toAccId=id;
+      const bal=await API.getBalance(user.email);
+      document.getElementById('my-bal').textContent=API.fmt(bal);
+      document.getElementById('to-name').textContent='Account '+id;
+      document.getElementById('err1').classList.remove('visible');
+      sw('s2');
+    }
+    function step3(){const a=parseFloat(document.getElementById('amt').value);if(!a||a<=0){document.getElementById('err2').classList.add('visible');return;}tAmt=a;pp='';upd();document.getElementById('summary').textContent='Sending '+API.fmt(tAmt)+' → '+toAccId;sw('s3');}
+    function pe(x){if(pp.length>=6)return;pp+=x;upd();if(pp.length===6)setTimeout(pchk,200);}
+    function pd(){pp=pp.slice(0,-1);upd();document.getElementById('err3').classList.remove('visible');}
+    function upd(){for(let i=1;i<=6;i++){const d=document.getElementById('p'+i);d.classList.remove('filled','shake');if(i<=pp.length)d.classList.add('filled');}}
+    async function pchk(){
+      if(pp===PIN){
+        const res=await API.transfer(user.email,toAccId,tAmt);
+        if(res.error){document.getElementById('fail-msg').textContent=res.error;sw('s5');}
+        else{document.getElementById('done-msg').textContent='Sent '+API.fmt(tAmt)+' to '+res.toName;document.getElementById('new-bal').textContent='New balance: '+API.fmt(res.newBalance);sw('s4');}
+      } else {
+        document.getElementById('err3').classList.add('visible');
+        for(let i=1;i<=6;i++)document.getElementById('p'+i).classList.add('shake');
+        setTimeout(()=>{pp='';upd();for(let i=1;i<=6;i++)document.getElementById('p'+i).classList.remove('shake');},600);
+      }
+    }
+  </script>
+</body>
+</html>
